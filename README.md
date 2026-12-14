@@ -28,13 +28,29 @@ docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
   --memory 256m --cpus 1 --entrypoint python3 quantumagility:pqc-1.0.0 /app/fire_drill.py
 ```
 
-From a clean checkout, run the unit tests on a suitably provisioned host (Python 3.12, project dependencies from `requirements.lock`, OpenSSL 3.5+ for ML-KEM hybrid groups and ML-DSA signatures, and an OpenSSH client/server supporting ML-KEM for the SSH fixture). See the [CI workflow](.github/workflows/ci.yml) for the pinned test environments. The command is not expected to pass on an unprovisioned host:
+Optional TLS assessment requires a local TLS endpoint and Linux host networking. Use only an authorised loopback test endpoint; replace PORT with its listening port.
+
+```bash
+docker run --rm --network host --cap-drop ALL --security-opt no-new-privileges \
+  --memory 256m --cpus 1 quantumagility:pqc-1.0.0 tls --target localhost --port PORT
+```
+
+## Development and tests
+
+Host unit tests require Python 3.12, project dependencies from `requirements.lock`, OpenSSL 3.5+ for ML-KEM hybrid groups and ML-DSA signatures, and an OpenSSH client/server supporting ML-KEM for the SSH fixture.
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-Optional TLS assessment requires a local TLS endpoint. The development-only `Dockerfile.pqc` image currently omits scanner dependencies (`sni.py` and `boundedproc.py`), so its default scanner entrypoint is not a supported TLS quick start. Use the [standalone usage guide](docs/STANDALONE.md) instead.
+Alternatively, use the isolated test images from the [CI workflow](.github/workflows/ci.yml):
+
+```bash
+docker build --target test -t quantumagility:test-local .
+docker run --rm --network none -e QA_DSSE_REAL_TEST=1 quantumagility:test-local python -m unittest discover -s tests
+docker build -f Dockerfile.sshtest --build-arg BASE=quantumagility:test-local -t quantumagility:ssh-test-local .
+docker run --rm --network none quantumagility:ssh-test-local python -m unittest discover -s tests -p "test_ssh_fixture.py" -v
+```
 
 Host SSH assessment, after verifying/pinning the server's host key:
 
