@@ -18,28 +18,23 @@ Experimental, evidence-based post-quantum cryptography (PQC) diagnostics and cry
 - `fire_drill.py`: **ephemeral loopback-only** baseline -> ML-KEM hybrid -> rollback TLS drill with evidence and timing.
 - `Dockerfile.pqc`: isolated Debian Trixie OpenSSL 3.5 environment.
 
-## Build
+## Quick start (v1.0.0)
+
+From a clean repository checkout, build the development-only image and run the network-isolated Fire Drill first. This is not a production deployment.
 
 ```bash
-cd /opt/quantumagility
-docker build -f Dockerfile.pqc -t quantumagility:pqc-0.4 .
+docker build --no-cache -f Dockerfile.pqc -t quantumagility:pqc-1.0.0 .
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-  --memory 256m --cpus 1 --entrypoint python3 quantumagility:pqc-0.4 /app/fire_drill.py
+  --memory 256m --cpus 1 --entrypoint python3 quantumagility:pqc-1.0.0 /app/fire_drill.py
 ```
 
-Or run on the server with OpenSSL 3.5+:
+From a clean checkout, run the unit tests on a suitably provisioned host (Python 3.12, project dependencies from `requirements.lock`, OpenSSL 3.5+ for ML-KEM hybrid groups and ML-DSA signatures, and an OpenSSH client/server supporting ML-KEM for the SSH fixture). See the [CI workflow](.github/workflows/ci.yml) for the pinned test environments. The command is not expected to pass on an unprovisioned host:
 
 ```bash
-python3 fire_drill.py
 python3 -m unittest discover -s tests -v
 ```
 
-For local TLS endpoint (requires `--network host` on Linux):
-
-```bash
-docker run --rm --network host --cap-drop ALL --security-opt no-new-privileges \
-  --memory 256m --cpus 1 quantumagility:pqc-0.4 tls --target localhost
-```
+Optional TLS assessment requires a local TLS endpoint. The development-only `Dockerfile.pqc` image currently omits scanner dependencies (`sni.py` and `boundedproc.py`), so its default scanner entrypoint is not a supported TLS quick start. Use the [standalone usage guide](docs/STANDALONE.md) instead.
 
 Host SSH assessment, after verifying/pinning the server's host key:
 
@@ -61,10 +56,9 @@ python3 assessment.py reports/tls-v02.json
 
 ## Roadmap
 
-1. Harden scanner classification and trust validation.
-2. Connect lab-only Fire Drill evidence to an *explicitly separate* lab agility metric (never a production score).
-3. Export sanitized CBOM and build Django API + dashboard.
-4. Add constrained, authorized target scope and queue isolation.
+Native JSON and CycloneDX 1.6 CBOM export are implemented for observed TLS/SSH evidence, alongside the Django dashboard. Exports are unsigned, observed-only inventories, not a complete inventory of keys, software or dependencies. See the [User Guide](docs/user-guide.md).
+
+Future work follows the [roadmap](ROADMAP.md): independent security review, broader interoperability fixtures, expanded inventory and migration evidence, parser fuzzing, monitoring resilience and improved authorization/deployment usability.
 
 ## License and privacy
 
@@ -72,7 +66,7 @@ QuantumAgility is licensed under Apache-2.0 (see LICENSE). The project is design
 
 ## Self-hosted Compose preview
 
-Requires Docker Compose v2 and host OpenSSL for secret generation.
+Requires Docker Compose v2, host OpenSSL for secret generation and Python 3 for configuration checks and Redis secret generation (`tools/redis_secrets.py`).
 Run `./setup-selfhost.sh` to build and start a separate stack.
 Create an administrator with:
 
