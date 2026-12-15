@@ -15,10 +15,11 @@ This document tracks the observation and inventory hardening work on the Quantum
 - Example policy: `examples/policy-hybrid-preferred.json`.
 - Drift + policy integration helper: `drift_integration.py`.
 - Example usage notes: `examples/README.md`.
+- Dashboard data scaffold: `dashboard_scaffold.py`.
 
 ## Remaining Phase 1 items
 
-- Dashboard/UI views that surface policy results, drift, and enriched inventory.
+- Concrete dashboard/UI templates that consume the scaffold.
 - Concrete adapter implementations for specific external scanners.
 - Active probing for additional protocols (DTLS, QUIC, IPsec).
 - Fleet-scale storage and alerting on drift.
