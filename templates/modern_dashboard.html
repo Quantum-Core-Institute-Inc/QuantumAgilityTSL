@@ -10,7 +10,7 @@
         <div class="card-header">Inventory Coverage</div>
         <div class="card-body">
           <canvas id="inventoryChart" height="120"></canvas>
-          <p class="small">Placeholder for asset distribution visualization.</p>
+          <p class="small">Data prepared by visualizations.inventory_distribution().</p>
         </div>
       </div>
     </div>
@@ -19,7 +19,7 @@
         <div class="card-header">Agility Score Trend</div>
         <div class="card-body">
           <canvas id="agilityChart" height="120"></canvas>
-          <p class="small">Placeholder for multi-dimensional score trend.</p>
+          <p class="small">Data prepared by visualizations.agility_trend().</p>
         </div>
       </div>
     </div>
@@ -28,11 +28,15 @@
         <div class="card-header">Drift Alerts</div>
         <div class="card-body">
           <ul class="list-group list-group-flush">
-            <li class="list-group-item">No recent drift (placeholder)</li>
+            <li class="list-group-item">Observational only — unknown ≠ failed</li>
           </ul>
         </div>
       </div>
     </div>
   </div>
 </div>
+<script>
+  // Placeholder: Chart.js would consume the datasets produced by visualizations.py
+  console.log("Visualization scaffolds ready");
+</script>
 {% endblock %}
