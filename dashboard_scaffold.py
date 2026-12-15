@@ -22,6 +22,8 @@ def prepare_policy_view(policy_result: dict) -> dict:
         "policy_name": policy_result.get("policy_name"),
         "coverage": policy_result.get("coverage"),
         "pass_count": sum(1 for r in results if r.get("status") == "pass"),
+        "fail_count": sum(1 for r in results if r.get("status") == "fail"),
+        "observed_count": sum(1 for r in results if r.get("status") == "observed"),
         "flagged_count": sum(1 for r in results if r.get("status") == "flagged"),
         "unknown_count": sum(1 for r in results if r.get("status") == "unknown"),
         "results": results
