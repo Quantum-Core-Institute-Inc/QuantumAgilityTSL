@@ -3,6 +3,7 @@ import argparse, json, re
 from pathlib import Path
 
 VERSION="0.3.0"
+SUPPORTED_REPORT_VERSIONS=("0.2.0","0.2.1")
 HYBRID={"X25519MLKEM768","X448MLKEM1024","SecP256r1MLKEM768","SecP384r1MLKEM1024","sntrup761x25519-sha512@openssh.com","sntrup761x25519-sha512","mlkem768x25519-sha256"}
 
 def criterion(name,weight,value,evidence):
@@ -18,7 +19,7 @@ def score(items):
             "criteria":items}
 
 def assess(report):
-    if report.get("version")!="0.2.0": raise ValueError("Expected scanner v0.2.0 report")
+    if report.get("version") not in SUPPORTED_REPORT_VERSIONS: raise ValueError("Unsupported scanner report version")
     r=report["result"]; mode=report["mode"]
     if mode=="tls":
         base=r["baseline"]; group=base.get("negotiated_group"); out=base["evidence"]["output"]

@@ -110,6 +110,29 @@ class ResponseValidationTests(Fixtures):
                 report = self.check(request, self.response(request))
                 self.assertEqual(set(report), {"version", "timestamp", "mode", "target", "port", "execution_context", "network_policy", "result"})
 
+    def test_all_tls_groups_are_accepted_and_classified(self):
+        def run(args, **kwargs):
+            group = args[args.index("-groups") + 1] if "-groups" in args else "X25519"
+            return command(f"CONNECTION ESTABLISHED\nProtocol version: TLSv1.3\nNegotiated TLS1.3 group: {group}\n")
+
+        with patch("scanner.run", side_effect=run):
+            report = execute(self.request, self.policy)
+        response = {"job_id": self.request["job_id"], "context": context_of(self.request), "report": report}
+        result = self.check(self.request, response)["result"]
+        self.assertEqual(result["verified_hybrid_groups"], [g for g in scanner.GROUPS if "MLKEM" in g])
+        self.assertEqual(result["verified_classical_groups"], [g for g in scanner.GROUPS if "MLKEM" not in g])
+        for mutation in ("missing", "extra", "classification"):
+            bad = copy.deepcopy(response)
+            groups = bad["report"]["result"]["groups"]
+            if mutation == "missing":
+                groups.pop()
+            elif mutation == "extra":
+                groups.append(copy.deepcopy(groups[-1]))
+            else:
+                bad["report"]["result"]["verified_classical_groups"].append("X25519MLKEM768")
+            with self.subTest(mutation=mutation), self.assertRaises(ProbeResponseError):
+                self.check(self.request, bad)
+
     def test_report_shape_matches_standalone_scanner_evidence(self):
         # Evidence biçimi korunur: probe report'u scanner.py CLI çıktısıyla aynı üst seviye anahtarlara sahiptir
         report = self.report(self.request)
