@@ -16,7 +16,7 @@ def evaluate(report: dict, policy: dict) -> dict:
     - ssh_hybrid_preferred (SSH)
     - classical_signature_flagged (TLS/SSH)
     """
-    if policy.get("schema") != SCHEMA:
+    if policy.get("schema") not in ("qa-policy-0.1", SCHEMA):
         raise ValueError("unsupported policy schema")
     results = []
     r = report.get("result", {})
