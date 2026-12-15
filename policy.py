@@ -57,7 +57,7 @@ def evaluate(report: dict, policy: dict) -> dict:
                     for hash_name in ("sha2", "shake")
                     for variant in ("128s", "128f", "192s", "192f", "256s", "256f")
                 )
-                classical = name.startswith(("dsa", "ssh-dss")) or any(
+                classical = name.startswith(("dsa", "ssh-dss", "id-dsa-with-")) or any(
                     x in name for x in ("rsa", "ecdsa", "ed25519", "ed448", "sm2", "gost")
                 )
                 status = "pass" if name in pq_names else ("flagged" if classical else "unknown")
