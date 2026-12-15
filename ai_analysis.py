@@ -20,5 +20,5 @@ def structure_result(raw_analysis: str, sources: List[str]) -> dict:
         "schema": "qa-ai-analysis-0.1",
         "analysis": raw_analysis,
         "sources": sources,
-        "scope": "Evidence-grounded analysis only; not a certification or recommendation engine"
+        "scope": "External analysis; evidence grounding not verified. Not a certification or recommendation engine"
     }
