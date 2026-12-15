@@ -10,8 +10,13 @@ def recommend(inventory: dict, policy_result: Optional[dict] = None, authorized:
         return [{"type": "authorization_required", "message": "Remediation recommendations require explicit authorization context"}]
     recs = []
     assets = inventory.get("cryptographic_assets", [])
-    hybrid = any(a.get("hybrid_kex") for a in assets)
-    if not hybrid:
+    selected_kex = [
+        a for a in assets
+        if a.get("kind") == "key-exchange"
+        and any(observation in a.get("observations", [])
+                for observation in ("negotiated", "host-key-verified"))
+    ]
+    if selected_kex and all(a.get("hybrid_kex") is False for a in selected_kex):
         recs.append({
             "type": "prefer_hybrid_kex",
             "message": "Consider enabling hybrid key exchange where supported",
