@@ -13,6 +13,8 @@ This document tracks the observation and inventory hardening work on the Quantum
 - External CBOM adapter scaffold (`external_cbom.py`).
 - Protocol coverage scaffold (`protocols.py`).
 - Example policy: `examples/policy-hybrid-preferred.json`.
+- Drift + policy integration helper: `drift_integration.py`.
+- Example usage notes: `examples/README.md`.
 
 ## Remaining Phase 1 items
 
