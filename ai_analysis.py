@@ -2,7 +2,7 @@
 
 Evidence-grounded prompts and result structures. Does not call external models by itself.
 """
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 def build_prompt(inventory: dict, policy_result: Optional[dict] = None) -> str:
     """Build an evidence-grounded prompt for external analysis."""
