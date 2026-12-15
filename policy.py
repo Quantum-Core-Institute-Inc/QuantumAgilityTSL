@@ -1,24 +1,20 @@
-"""Initial structured policy engine scaffold for cryptographic posture.
+"""Structured policy engine for cryptographic posture.
 
 Evidence-first: policies define desired observations, not enforcement.
 Unknown or missing evidence does not imply failure.
 """
 from typing import Any
 
-SCHEMA = "qa-policy-0.1"
+SCHEMA = "qa-policy-0.2"
 
 def evaluate(report: dict, policy: dict) -> dict:
-    """Evaluate a scanner report against a simple policy definition.
+    """Evaluate a scanner report against a policy definition.
 
-    Policy example:
-    {
-      "schema": "qa-policy-0.1",
-      "name": "hybrid-preferred",
-      "rules": [
-        {"type": "hybrid_kex_preferred", "weight": 1},
-        {"type": "certificate_key_min_bits", "min_bits": 256, "weight": 1}
-      ]
-    }
+    Supported rule types:
+    - hybrid_kex_preferred (TLS)
+    - certificate_key_min_bits (TLS)
+    - ssh_hybrid_preferred (SSH)
+    - classical_signature_flagged (TLS/SSH)
     """
     if policy.get("schema") != SCHEMA:
         raise ValueError("unsupported policy schema")
@@ -42,6 +38,21 @@ def evaluate(report: dict, policy: dict) -> dict:
             if bits is not None:
                 status = "pass" if bits >= min_bits else "fail"
             evidence = {"bits": bits, "min_bits": min_bits}
+        elif rtype == "ssh_hybrid_preferred" and mode == "ssh":
+            status_val = r.get("status")
+            negotiated = r.get("negotiated_kex")
+            status = "pass" if status_val == "hybrid_verified" else ("observed" if "hybrid" in str(status_val) else "unknown")
+            evidence = {"negotiated": negotiated, "status": status_val}
+        elif rtype == "classical_signature_flagged":
+            sig = None
+            if mode == "tls":
+                sig = r.get("certificate", {}).get("inventory", {}).get("signature_algorithm")
+            elif mode == "ssh":
+                sig = r.get("host_key_algorithm")
+            if sig:
+                classical = any(x in sig.lower() for x in ("rsa", "ecdsa", "ed25519", "ed448"))
+                status = "flagged" if classical else "pass"
+            evidence = {"signature": sig}
         results.append({
             "rule": rtype,
             "status": status,
