@@ -1,0 +1,11 @@
+{
+  "schema": "qa-policy-0.2",
+  "name": "hybrid-preferred",
+  "description": "Prefer hybrid key exchange and flag classical signatures",
+  "rules": [
+    {"type": "hybrid_kex_preferred", "weight": 2},
+    {"type": "ssh_hybrid_preferred", "weight": 2},
+    {"type": "certificate_key_min_bits", "min_bits": 256, "weight": 1},
+    {"type": "classical_signature_flagged", "weight": 1}
+  ]
+}
