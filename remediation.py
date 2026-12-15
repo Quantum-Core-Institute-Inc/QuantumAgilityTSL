@@ -20,7 +20,7 @@ def recommend(inventory: dict, policy_result: Optional[dict] = None, authorized:
         recs.append({
             "type": "prefer_hybrid_kex",
             "message": "Consider enabling hybrid key exchange where supported",
-            "playbook": "playbooks/hybrid-default.md"
+            "playbook": "playbooks/ssh-hybrid.md" if (inventory.get("endpoint") or {}).get("protocol") == "ssh" else "playbooks/hybrid-default.md"
         })
     classical_sigs = [a for a in assets if "rsa" in a.get("algorithm", "").lower() or "ecdsa" in a.get("algorithm", "").lower()]
     if classical_sigs:
