@@ -27,6 +27,7 @@ def recommend(inventory: dict, policy_result: Optional[dict] = None, authorized:
         recs.append({
             "type": "plan_pq_signatures",
             "message": "Inventory classical signatures and plan PQ migration",
-            "playbook": "playbooks/certificate-rotation.md"
+            **({"playbook": "playbooks/certificate-rotation.md"}
+               if (inventory.get("endpoint") or {}).get("protocol") == "tls" else {})
         })
     return recs or [{"type": "no_action", "message": "No immediate recommendations from current observations"}]
