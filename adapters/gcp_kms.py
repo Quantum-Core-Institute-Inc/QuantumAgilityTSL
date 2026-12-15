@@ -17,10 +17,15 @@ class GCPKMSAdapter(KMSObserver):
             return []
         results = []
         for k in list(keys)[:50]:
+            primary = getattr(k, "primary", None)
+            template = getattr(k, "version_template", None)
+            algorithm = getattr(primary, "algorithm", None) or getattr(template, "algorithm", None) or None
+            state = getattr(primary, "state", None) or None
+            purpose = getattr(k, "purpose", None) or None
             results.append(normalize_key_metadata({
-                "algorithm": getattr(k, "purpose", None),
-                "state": getattr(k, "primary", {}).get("state") if hasattr(k, "primary") else "unknown",
-                "usage": getattr(k, "purpose", None),
+                "algorithm": getattr(algorithm, "name", algorithm),
+                "state": getattr(state, "name", state) or "unknown",
+                "usage": getattr(purpose, "name", purpose),
                 "hybrid_capable": False
             }, self.name))
         return results
