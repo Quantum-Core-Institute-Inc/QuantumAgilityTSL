@@ -1,4 +1,5 @@
 from django.db import models
+from assessment import SUPPORTED_REPORT_VERSIONS
 from .audit import digest
 
 class Methodology(models.Model):
@@ -46,7 +47,7 @@ def evaluate(test_id,report):
         observed={"passed":report.get("passed"),"phases":[{"phase":p.get("phase"),"passed":p.get("passed")} for p in phases]}
         ok=report.get("passed") is True and [p.get("phase") for p in phases]==["baseline","migration","rollback"] and all(p.get("passed") is True for p in phases)
         return ("PASS" if ok else "FAIL" if report.get("passed") is False else "INCONCLUSIVE"),observed
-    if report.get("version")!="0.2.0": return "INCONCLUSIVE",{}
+    if report.get("version") not in SUPPORTED_REPORT_VERSIONS: return "INCONCLUSIVE",{}
     if test_id in ("QA-TLS-001","QA-TLS-003") and mode=="tls":
         key="verified_hybrid_groups" if test_id=="QA-TLS-001" else "verified_classical_groups"
         groups=r.get(key,[])

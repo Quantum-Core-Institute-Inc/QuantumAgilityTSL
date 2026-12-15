@@ -25,6 +25,16 @@ def report(mode):
             "target": "localhost", "timestamp": "2026-12-04T00:00:00+00:00", "result": result}
 
 class AssessmentTests(unittest.TestCase):
+    def test_supported_and_unknown_report_versions(self):
+        for mode in ("tls", "ssh"):
+            expected = assess(report(mode))
+            for version in ("0.2.0", "0.2.1"):
+                with self.subTest(mode=mode, version=version):
+                    self.assertEqual(assess({**report(mode), "version": version}), expected)
+            for version in ("0.1.0", "0.2.2", None, []):
+                with self.subTest(mode=mode, version=version), self.assertRaises(ValueError):
+                    assess({**report(mode), "version": version})
+
     def test_unknown(self):
         r = score([criterion("x", 100, None, "")])
         self.assertIsNone(r["score_on_measured"])

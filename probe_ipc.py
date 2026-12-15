@@ -19,6 +19,7 @@ import stat
 import struct
 import time
 from datetime import datetime
+from scanner import GROUPS as TLS_GROUPS, VERSION as REPORT_VERSION
 from strict_json import strict_loads
 
 MAX_REQUEST = 16384
@@ -37,8 +38,6 @@ PROBE_BUDGET_SECONDS = 120
 WORKER_TIMEOUT_SECONDS = PROBE_BUDGET_SECONDS + 20
 CONNECT_TIMEOUT_SECONDS = 5
 
-REPORT_VERSION = "0.2.0"
-TLS_GROUPS = ("X25519MLKEM768", "X448MLKEM1024", "SecP256r1MLKEM768", "SecP384r1MLKEM1024", "X25519", "P-256")
 REQUEST_FIELDS = frozenset({"job_id", "mode", "ip", "port", "server_name", "ssh_host_key",
                             "ssh_host_key_sha256", "policy_sha256", "allow_private"})
 # Probe'un döndürebileceği hata kodları; serbest metin (güvenilmeyen tanılama) taşınmaz
@@ -195,8 +194,8 @@ def _tls_result(result, request):
     for group, entry in zip(TLS_GROUPS, result["groups"]):
         _tls_probe(entry, group, f"groups[{group}]")
     verified = [e["requested_group"] for e in result["groups"] if e["status"] == "verified"]
-    _require(result["verified_hybrid_groups"] == [g for g in verified if g in TLS_GROUPS[:4]], "verified_hybrid_groups")
-    _require(result["verified_classical_groups"] == [g for g in verified if g in TLS_GROUPS[4:]], "verified_classical_groups")
+    _require(result["verified_hybrid_groups"] == [g for g in verified if "MLKEM" in g], "verified_hybrid_groups")
+    _require(result["verified_classical_groups"] == [g for g in verified if "MLKEM" not in g], "verified_classical_groups")
     cert = result["certificate"]
     _require(isinstance(cert, dict) and set(cert) == {"trust_verified", "verification", "details"}, "certificate keys")
     _require(type(cert["trust_verified"]) is bool, "certificate.trust_verified")
