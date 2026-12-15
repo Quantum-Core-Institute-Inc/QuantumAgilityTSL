@@ -30,4 +30,14 @@ def recommend(inventory: dict, policy_result: Optional[dict] = None, authorized:
             **({"playbook": "playbooks/certificate-rotation.md"}
                if (inventory.get("endpoint") or {}).get("protocol") == "tls" else {})
         })
+    policy_findings = [
+        result for result in (policy_result or {}).get("results", [])
+        if result.get("status") in ("fail", "flagged")
+    ]
+    if policy_findings:
+        recs.append({
+            "type": "review_policy_findings",
+            "message": "Review failed or flagged policy observations",
+            "findings": policy_findings,
+        })
     return recs or [{"type": "no_action", "message": "No immediate recommendations from current observations"}]
