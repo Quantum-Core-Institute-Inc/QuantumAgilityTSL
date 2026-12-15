@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Crypto-Agility Dashboard</h2>
+  <p class="text-muted">Multi-dimensional observational score. Unknown ≠ failed.</p>
+
+  {% if agility.score %}
+  <div class="card mb-3">
+    <div class="card-header">Agility Score</div>
+    <div class="card-body">
+      <p>Score on measured: {{ agility.score.score_on_measured }}</p>
+      <p>Coverage: {{ agility.score.coverage_percent }}%</p>
+      <ul>
+        {% for d in agility.score.dimensions %}
+        <li>{{ d.name }}: {{ d.value }} (weight {{ d.weight }})</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if agility.drill_summary %}
+  <div class="card mb-3">
+    <div class="card-header">Drill Summary</div>
+    <div class="card-body">
+      <p>Total drills: {{ agility.drill_summary.total }}</p>
+      <p>Hybrid success rate: {{ agility.drill_summary.hybrid_success_rate }}</p>
+      <p>Rollback success rate: {{ agility.drill_summary.rollback_success_rate }}</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
