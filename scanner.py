@@ -4,8 +4,14 @@ from scanner_v01 import host, HYBRID_SSH
 from sni import SNIError, normalize_server_name
 from boundedproc import OutputLimitExceeded, ReaderError, diagnostic_text, run_bounded
 
-VERSION = "0.2.0"
-GROUPS = ("X25519MLKEM768","X448MLKEM1024","SecP256r1MLKEM768","SecP384r1MLKEM1024","X25519","P-256")
+VERSION = "0.2.1"
+# Expanded hybrid + classical groups supported by OpenSSL 3.5+ for broader PQC observation
+GROUPS = (
+    "X25519MLKEM768", "X448MLKEM1024",
+    "SecP256r1MLKEM768", "SecP384r1MLKEM1024",
+    "X25519", "X448", "P-256", "P-384", "P-521",
+    # Additional groups may be added as OpenSSL support expands
+)
 
 # Uzak sunucu çıktıyı etkileyebilir (banner, sertifika zinciri); her komut için sınır
 MAX_COMMAND_OUTPUT=1024*1024
@@ -83,14 +89,16 @@ def tls_scan(target,port,openssl="openssl",server_name=None,deadline=None,cancel
         budget=remaining(deadline,10)
         if budget>0:
             try:
-                p=run_bounded([openssl,"x509","-noout","-subject","-issuer","-dates","-fingerprint","-sha256","-ext","subjectAltName"],input=pem.encode("ascii","replace"),timeout=budget,max_bytes=MAX_COMMAND_OUTPUT,cancel=cancel)
+                # Expanded certificate inventory fields for deeper cryptographic asset observation
+                p=run_bounded([openssl,"x509","-noout","-subject","-issuer","-dates","-fingerprint","-sha256",
+                               "-ext","subjectAltName","-text"],input=pem.encode("ascii","replace"),timeout=budget,max_bytes=MAX_COMMAND_OUTPUT,cancel=cancel)
                 details={"output":diagnostic_text(p.stdout+p.stderr)[0],"exit":p.returncode}
             except (OutputLimitExceeded,ReaderError,OSError,subprocess.TimeoutExpired):
                 details={"output":"certificate details unavailable","exit":None}
         else:
             details={"output":"probe deadline exceeded","exit":None}
-    hybrid=[g["requested_group"] for g in groups[:4] if g["status"]=="verified"]
-    classical=[g["requested_group"] for g in groups[4:] if g["status"]=="verified"]
+    hybrid=[g["requested_group"] for g in groups if g["status"]=="verified" and "MLKEM" in g["requested_group"]]
+    classical=[g["requested_group"] for g in groups if g["status"]=="verified" and "MLKEM" not in g["requested_group"]]
     return {"sni":{"sent":sni is not None,"server_name":sni},"baseline":baseline,"groups":groups,"verified_hybrid_groups":hybrid,"verified_classical_groups":classical,"certificate":{"trust_verified":trust["exit"]==0 and "CONNECTION ESTABLISHED" in trust["output"],"verification":trust,"details":details},"readiness":{"hybrid_kex":"observed" if hybrid else "not_observed","classical_fallback":"observed" if classical else "unknown","crypto_agility":"not_assessed","numeric_score":None}}
 
 # Kullanıcı yapılandırması, agent, anahtar ve parola kullanılmaz; host key otomatik güncellenmez
