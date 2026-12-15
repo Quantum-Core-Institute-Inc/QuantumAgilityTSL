@@ -16,7 +16,7 @@ def evaluate(report: dict, policy: dict) -> dict:
     - ssh_hybrid_preferred (SSH)
     - classical_signature_flagged (TLS/SSH)
     """
-    if policy.get("schema") != SCHEMA:
+    if policy.get("schema") not in ("qa-policy-0.1", SCHEMA):
         raise ValueError("unsupported policy schema")
     results = []
     r = report.get("result", {})
@@ -50,8 +50,17 @@ def evaluate(report: dict, policy: dict) -> dict:
             elif mode == "ssh":
                 sig = r.get("host_key_algorithm")
             if sig:
-                classical = any(x in sig.lower() for x in ("rsa", "ecdsa", "ed25519", "ed448"))
-                status = "flagged" if classical else "pass"
+                name = sig.lower()
+                pq_names = {"ml-dsa-44", "ml-dsa-65", "ml-dsa-87", "mldsa44", "mldsa65", "mldsa87"}
+                pq_names.update(
+                    f"slh-dsa-{hash_name}-{variant}"
+                    for hash_name in ("sha2", "shake")
+                    for variant in ("128s", "128f", "192s", "192f", "256s", "256f")
+                )
+                classical = name.startswith(("dsa", "ssh-dss", "id-dsa-with-")) or any(
+                    x in name for x in ("rsa", "ecdsa", "ed25519", "ed448", "sm2", "gost")
+                )
+                status = "pass" if name in pq_names else ("flagged" if classical else "unknown")
             evidence = {"signature": sig}
         results.append({
             "rule": rtype,

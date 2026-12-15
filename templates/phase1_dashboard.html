@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Phase 1 Observational Dashboard</h2>
+  <p class="text-muted">Evidence-first summary. Unknown ≠ failed. Not a certification.</p>
+
+  {% if dashboard.inventory %}
+  <div class="card mb-3">
+    <div class="card-header">Inventory</div>
+    <div class="card-body">
+      <p>Endpoint: {{ dashboard.inventory.endpoint.target }} ({{ dashboard.inventory.endpoint.protocol }})</p>
+      <p>Assets: {{ dashboard.inventory.asset_count }} (hybrid: {{ dashboard.inventory.hybrid_count }})</p>
+      <p>Identity trust: {{ dashboard.inventory.identity_trust }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if dashboard.policy %}
+  <div class="card mb-3">
+    <div class="card-header">Policy: {{ dashboard.policy.policy_name }}</div>
+    <div class="card-body">
+      <p>Coverage: {{ dashboard.policy.coverage|floatformat:2 }}</p>
+      <p>Pass: {{ dashboard.policy.pass_count }} | Flagged: {{ dashboard.policy.flagged_count }} | Unknown: {{ dashboard.policy.unknown_count }}</p>
+      <ul>
+        {% for r in dashboard.policy.results %}
+        <li>{{ r.rule }}: {{ r.status }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if dashboard.drift %}
+  <div class="card mb-3">
+    <div class="card-header">Drift: {{ dashboard.drift.status }}</div>
+    <div class="card-body">
+      <p>Changes: {{ dashboard.drift.change_count }}</p>
+      <ul>
+        {% for c in dashboard.drift.changes %}
+        <li>{{ c.type }}: {{ c.kind }} {{ c.algorithm }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
