@@ -4,7 +4,7 @@ from scanner_v01 import host, HYBRID_SSH
 from sni import SNIError, normalize_server_name
 from boundedproc import OutputLimitExceeded, ReaderError, diagnostic_text, run_bounded
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 # Expanded hybrid + classical groups supported by OpenSSL 3.5+ for broader PQC observation
 GROUPS = (
     "X25519MLKEM768", "X448MLKEM1024",
@@ -46,6 +46,42 @@ def match(pattern, text):
     m=re.search(pattern,text,re.M)
     return m.group(1) if m else None
 
+def parse_certificate_details(text):
+    """Extract structured inventory fields from openssl x509 -text output. Evidence-first; missing fields remain None."""
+    if not text:
+        return {}
+    info = {}
+    # Key size / type
+    key_match = re.search(r"Public Key Algorithm: (\S+)\n\s+Public-Key: \((\d+) bit\)", text, re.M)
+    if key_match:
+        info["public_key_algorithm"] = key_match.group(1)
+        info["public_key_bits"] = int(key_match.group(2))
+    # Signature algorithm
+    sig = match(r"Signature Algorithm: (\S+)", text)
+    if sig:
+        info["signature_algorithm"] = sig
+    # Validity
+    not_before = match(r"Not Before: (.+)", text)
+    not_after = match(r"Not After : (.+)", text)
+    if not_before:
+        info["not_before"] = not_before.strip()
+    if not_after:
+        info["not_after"] = not_after.strip()
+    # Subject / Issuer (already available but capture cleanly)
+    subject = match(r"Subject: (.+)", text)
+    issuer = match(r"Issuer: (.+)", text)
+    if subject:
+        info["subject"] = subject.strip()
+    if issuer:
+        info["issuer"] = issuer.strip()
+    # SAN count / diversity (simple observation)
+    san_block = re.search(r"X509v3 Subject Alternative Name:\s*\n\s*(.+)", text, re.M)
+    if san_block:
+        sans = [s.strip() for s in san_block.group(1).split(",") if s.strip()]
+        info["san_count"] = len(sans)
+        info["san_types"] = list(set(s.split(":")[0] for s in sans if ":" in s))
+    return info
+
 def probe(args, group=None, deadline=None, cancel=None):
     r=run(args+(["-groups",group] if group else []),deadline=deadline,cancel=cancel)
     out=r["output"]
@@ -84,6 +120,7 @@ def tls_scan(target,port,openssl="openssl",server_name=None,deadline=None,cancel
     cert=run(base+["-showcerts"],deadline=deadline,cancel=cancel)
     pem=match(r"(-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----)",cert["output"])
     details={}
+    parsed={}
     if pem:
         # Yerel x509 çözümlemesi de süreç grubu, çıktı sınırı ve ortak deadline altında çalışır
         budget=remaining(deadline,10)
@@ -92,14 +129,19 @@ def tls_scan(target,port,openssl="openssl",server_name=None,deadline=None,cancel
                 # Expanded certificate inventory fields for deeper cryptographic asset observation
                 p=run_bounded([openssl,"x509","-noout","-subject","-issuer","-dates","-fingerprint","-sha256",
                                "-ext","subjectAltName","-text"],input=pem.encode("ascii","replace"),timeout=budget,max_bytes=MAX_COMMAND_OUTPUT,cancel=cancel)
-                details={"output":diagnostic_text(p.stdout+p.stderr)[0],"exit":p.returncode}
+                raw_text = diagnostic_text(p.stdout+p.stderr)[0]
+                details={"output":raw_text,"exit":p.returncode}
+                parsed = parse_certificate_details(raw_text)
             except (OutputLimitExceeded,ReaderError,OSError,subprocess.TimeoutExpired):
                 details={"output":"certificate details unavailable","exit":None}
         else:
             details={"output":"probe deadline exceeded","exit":None}
     hybrid=[g["requested_group"] for g in groups if g["status"]=="verified" and "MLKEM" in g["requested_group"]]
     classical=[g["requested_group"] for g in groups if g["status"]=="verified" and "MLKEM" not in g["requested_group"]]
-    return {"sni":{"sent":sni is not None,"server_name":sni},"baseline":baseline,"groups":groups,"verified_hybrid_groups":hybrid,"verified_classical_groups":classical,"certificate":{"trust_verified":trust["exit"]==0 and "CONNECTION ESTABLISHED" in trust["output"],"verification":trust,"details":details},"readiness":{"hybrid_kex":"observed" if hybrid else "not_observed","classical_fallback":"observed" if classical else "unknown","crypto_agility":"not_assessed","numeric_score":None}}
+    cert_result = {"trust_verified":trust["exit"]==0 and "CONNECTION ESTABLISHED" in trust["output"],"verification":trust,"details":details}
+    if parsed:
+        cert_result["inventory"] = parsed
+    return {"sni":{"sent":sni is not None,"server_name":sni},"baseline":baseline,"groups":groups,"verified_hybrid_groups":hybrid,"verified_classical_groups":classical,"certificate":cert_result,"readiness":{"hybrid_kex":"observed" if hybrid else "not_observed","classical_fallback":"observed" if classical else "unknown","crypto_agility":"not_assessed","numeric_score":None}}
 
 # Kullanıcı yapılandırması, agent, anahtar ve parola kullanılmaz; host key otomatik güncellenmez
 SSH_OPTIONS=["-F","/dev/null","-vv","-oBatchMode=yes","-oConnectTimeout=5",
