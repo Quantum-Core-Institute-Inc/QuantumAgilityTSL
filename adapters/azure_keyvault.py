@@ -12,7 +12,8 @@ class AzureKeyVaultAdapter(KMSObserver):
     def observe_keys(self, client: Any) -> List[dict]:
         """client is an azure.keyvault.keys.KeyClient."""
         try:
-            keys = list(client.list_properties_of_keys())
+            from itertools import islice
+            keys = list(islice(client.list_properties_of_keys(), 50))
         except Exception:
             return []
         results = []
