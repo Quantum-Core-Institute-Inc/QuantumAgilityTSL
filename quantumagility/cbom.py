@@ -25,6 +25,16 @@ def inventory(report):
             add("cipher-suite", inv["cipher"], "observed")
         identity = {"type":"certificate", "trust_verified":r["certificate"]["trust_verified"] is True,
                     "details_status":"not-normalized"}
+        # Enrich with structured certificate inventory when present (scanner 0.2.2+)
+        cert_inv = r.get("certificate", {}).get("inventory")
+        if cert_inv:
+            identity["inventory"] = cert_inv
+            identity["details_status"] = "structured"
+            # Surface key and signature algorithms as cryptographic assets when available
+            if cert_inv.get("public_key_algorithm"):
+                add("public-key", cert_inv["public_key_algorithm"], "certificate-inventory")
+            if cert_inv.get("signature_algorithm"):
+                add("signature-algorithm", cert_inv["signature_algorithm"], "certificate-inventory")
     else:
         for name in inv["offered_groups"]:
             add("key-exchange", name, "offered")
@@ -37,10 +47,10 @@ def inventory(report):
         assets.append({"id":hashlib.sha256(canonical([kind,name])).hexdigest(),
                        "kind":kind,"algorithm":name,"observations":sorted(observations),
                        "hybrid_kex":name in HYBRID if kind == "key-exchange" else None})
-    return {"schema":"qa-cbom-1","source_sha256":hashlib.sha256(canonical(report)).hexdigest(),
+    return {"schema":"qa-cbom-1.1","source_sha256":hashlib.sha256(canonical(report)).hexdigest(),
             "endpoint":{"target":report["target"],"protocol":mode,"port":report.get("port"),"sni":r.get("sni") if mode=="tls" else None,"observed_at":report["timestamp"]},
             "cryptographic_assets":assets,"identity":identity,
-            "coverage":{"endpoint_algorithms":"observed-only","software_dependencies":"not-assessed","private_keys":"not-collected","certificate_chain":"not-assessed"},
+            "coverage":{"endpoint_algorithms":"observed-only","software_dependencies":"not-assessed","private_keys":"not-collected","certificate_chain":"partial" if identity.get("inventory") else "not-assessed"},
             "scope":"Unsigned inventory derived from supplied report; source authenticity not verified"}
 
 def risk(asset):
@@ -49,7 +59,7 @@ def risk(asset):
     kind = asset["kind"]
     if kind == "key-exchange" and asset["hybrid_kex"] is True:
         return "hybrid-pqc"
-    if kind in ("key-exchange", "handshake-signature", "host-key-algorithm"):
+    if kind in ("key-exchange", "handshake-signature", "host-key-algorithm", "public-key", "signature-algorithm"):
         if any(x in name for x in ("rsa", "ecdsa", "ed25519", "ed448", "x25519", "curve25519", "diffie-hellman", "ecdh")) or name in ("p-256","p-384","p-521","x448"):
             return "classical-public-key"
     return "unclassified"
@@ -69,12 +79,16 @@ def cyclonedx(report):
                 {"name":"quantumagility:risk-class","value":risk(asset)}
             ]
         })
+    # Attach structured certificate inventory as metadata when available
+    metadata_props = [
+        {"name":"quantumagility:source-sha256","value":cbom["source_sha256"]},
+        {"name":"quantumagility:scope","value":cbom["scope"]},
+        {"name":"quantumagility:dependency-coverage","value":"not-assessed"}
+    ]
+    if cbom["identity"].get("inventory"):
+        metadata_props.append({"name":"quantumagility:certificate-inventory","value":"present"})
     return {"bomFormat":"CycloneDX","specVersion":"1.6","version":1,
-            "metadata":{"properties":[
-                {"name":"quantumagility:source-sha256","value":cbom["source_sha256"]},
-                {"name":"quantumagility:scope","value":cbom["scope"]},
-                {"name":"quantumagility:dependency-coverage","value":"not-assessed"}
-            ]},"components":components}
+            "metadata":{"properties":metadata_props},"components":components}
 
 def certificate_inventory(pem):
     """Parse supplied public certificates only; no trust or chain validation."""
