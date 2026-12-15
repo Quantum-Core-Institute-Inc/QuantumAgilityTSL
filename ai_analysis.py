@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 def build_prompt(inventory: dict, policy_result: Optional[dict] = None) -> str:
     """Build an evidence-grounded prompt for external analysis."""
     assets = inventory.get("cryptographic_assets", [])
-    summary = f"Endpoint has {len(assets)} cryptographic assets."
+    summary = f"The supplied inventory contains {len(assets)} observed cryptographic assets; coverage may be incomplete."
     hybrid = sum(1 for a in assets if a.get("hybrid_kex"))
     summary += f" Hybrid key exchanges observed: {hybrid}."
     if policy_result:
