@@ -1,0 +1,18 @@
+replicaCount: 1
+
+image:
+  repository: quantumagilitytsl
+  tag: latest
+  pullPolicy: IfNotPresent
+
+scanner:
+  networkPolicy: strict
+  maxConcurrent: 10
+
+persistence:
+  enabled: true
+  size: 1Gi
+
+service:
+  type: ClusterIP
+  port: 8000
