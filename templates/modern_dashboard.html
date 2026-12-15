@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid mt-3">
+  <h2>Cryptographic Agility Platform</h2>
+  <p class="text-muted">Evidence-first observational dashboard. Unknown ≠ failed.</p>
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">Inventory Coverage</div>
+        <div class="card-body">
+          <canvas id="inventoryChart" height="120"></canvas>
+          <p class="small">Placeholder for asset distribution visualization.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">Agility Score Trend</div>
+        <div class="card-body">
+          <canvas id="agilityChart" height="120"></canvas>
+          <p class="small">Placeholder for multi-dimensional score trend.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">Drift Alerts</div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item">No recent drift (placeholder)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
