@@ -56,10 +56,15 @@ def detect(previous: Optional[dict], current: dict) -> dict:
         # Identity field changes
         prev_id = previous.get("identity", {})
         curr_id = current.get("identity", {})
-        for field in ("trust_verified",):
-            if prev_id.get(field) != curr_id.get(field):
+        for field, before, after in (
+            ("trust_verified", prev_id.get("trust_verified"), curr_id.get("trust_verified")),
+            ("public_key_bits", prev_id.get("inventory", {}).get("public_key_bits"), curr_id.get("inventory", {}).get("public_key_bits")),
+            ("signature_algorithm", prev_id.get("inventory", {}).get("signature_algorithm"), curr_id.get("inventory", {}).get("signature_algorithm")),
+            ("host_key_fingerprint", prev_id.get("host_key_fingerprint"), curr_id.get("host_key_fingerprint")),
+        ):
+            if before != after:
                 changes.append({"type": "identity_changed", "field": field,
-                                "previous": prev_id.get(field), "current": curr_id.get(field)})
+                                "previous": before, "current": after})
     return {
         "schema": SCHEMA,
         "status": "drift" if changes else "stable",
