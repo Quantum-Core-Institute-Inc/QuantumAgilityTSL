@@ -2,8 +2,8 @@
 import argparse, json, re
 from pathlib import Path
 
-VERSION="0.3.0"
-SUPPORTED_REPORT_VERSIONS=("0.2.0","0.2.1")
+VERSION="0.3.1"
+SUPPORTED_REPORT_VERSIONS=("0.2.0","0.2.1","0.2.2")
 HYBRID={"X25519MLKEM768","X448MLKEM1024","SecP256r1MLKEM768","SecP384r1MLKEM1024","sntrup761x25519-sha512@openssh.com","sntrup761x25519-sha512","mlkem768x25519-sha256"}
 
 def criterion(name,weight,value,evidence):
@@ -32,6 +32,10 @@ def assess(report):
         trust=int(r["certificate"]["trust_verified"]) if base["established"] else None
         alt=len(set(hybrid+classic))
         inventory={"default_kex":group,"signature":sig,"cipher":cipher,"verified_groups":hybrid+classic}
+        # Incorporate structured certificate inventory when present (0.2.2+)
+        cert_inv = r.get("certificate", {}).get("inventory", {})
+        if cert_inv:
+            inventory["certificate"] = cert_inv
     elif mode=="ssh":
         group=r.get("negotiated_kex"); complete=r.get("host_key_verified",False)
         available=1 if r["status"]=="hybrid_verified" else None
