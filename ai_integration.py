@@ -10,6 +10,8 @@ def analyze_with_model(inventory: dict, model: Callable[[str], str],
                        policy_result: Optional[dict] = None,
                        sources: Optional[List[str]] = None) -> dict:
     """Run an external model on an evidence-grounded prompt and structure the result."""
+    if "cryptographic_assets" not in inventory:
+        raise ValueError("inventory must contain cryptographic_assets")
     prompt = build_prompt(inventory, policy_result)
     raw = model(prompt)
     return structure_result(raw, sources or ["endpoint-inventory"])
