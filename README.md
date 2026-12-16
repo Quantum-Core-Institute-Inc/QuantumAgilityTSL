@@ -5,7 +5,7 @@
 > All original copyright, patent, trademark, and attribution notices are preserved. See the [NOTICE](NOTICE) file and [LICENSE](LICENSE).  
 > Development of this fork is independent; upstream remains unchanged.
 
-**v1.0.0 — release validation completed.**
+**v0.1.0 — foundations release under the Quantum Core Institute brand.**
 
 QuantumAgility is a self-hosted toolkit for TLS and SSH cryptographic observations, post-quantum readiness analysis, cryptographic inventory, evidence verification and authorized monitoring.
 
@@ -23,21 +23,21 @@ Experimental, evidence-based post-quantum cryptography (PQC) diagnostics and cry
 - `fire_drill.py`: **ephemeral loopback-only** baseline -> ML-KEM hybrid -> rollback TLS drill with evidence and timing.
 - `Dockerfile.pqc`: isolated Debian Trixie OpenSSL 3.5 environment.
 
-## Quick start (v1.0.0)
+## Quick start
 
 From a clean repository checkout, build the development-only image and run the network-isolated Fire Drill first. This is not a production deployment.
 
 ```bash
-docker build --no-cache -f Dockerfile.pqc -t quantumagility:pqc-1.0.0 .
+docker build --no-cache -f Dockerfile.pqc -t quantumagility:pqc .
 docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
-  --memory 256m --cpus 1 --entrypoint python3 quantumagility:pqc-1.0.0 /app/fire_drill.py
+  --memory 256m --cpus 1 --entrypoint python3 quantumagility:pqc /app/fire_drill.py
 ```
 
 Optional TLS assessment requires a local TLS endpoint and Linux host networking. Use only an authorised loopback test endpoint; replace PORT with its listening port.
 
 ```bash
 docker run --rm --network host --cap-drop ALL --security-opt no-new-privileges \
-  --memory 256m --cpus 1 quantumagility:pqc-1.0.0 tls --target localhost --port PORT
+  --memory 256m --cpus 1 quantumagility:pqc tls --target localhost --port PORT
 ```
 
 ## Development and tests
