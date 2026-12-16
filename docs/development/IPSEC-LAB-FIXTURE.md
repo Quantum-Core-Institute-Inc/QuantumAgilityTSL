@@ -1,20 +1,28 @@
-# IPsec / IKEv2 Lab Fixture Plan
+# IPsec / IKEv2 Lab Fixture
 
 ## Goal
-Provide a loopback-only strongSwan (or libreswan) fixture that negotiates a hybrid key exchange so the probe can be tested evidence-first.
+Loopback-only strongSwan fixture that negotiates a hybrid key exchange (X25519 + ML-KEM-768) so the probe can be tested evidence-first.
 
-## Proposed stack
-- strongSwan 6.0+ with RFC 9370 support
-- Proposal example: `x25519-ke1_mlkem768`
-- Loopback only; no production credentials; short-lived test certificates
+## Files
+- `lab/ipsec/Dockerfile`
+- `lab/ipsec/swanctl.conf` — proposal `x25519-ke1_mlkem768`
+- `lab/ipsec/start.sh`
+- `src/quantumagility/ipsec_probe.py` — `ipsec_scan(..., lab_fixture=True)`
 
-## Fixture steps
-1. Build a minimal container or local daemon that listens on UDP 500/4500.
-2. Configure a hybrid proposal (classical + ML-KEM additional KE).
-3. Run the probe against localhost and capture the negotiated transforms.
-4. Assert that the evidence record shows `hybrid_kex: observed` when the fixture is running, and `unknown` or `not_observed` when it is not.
+## Usage
+```bash
+cd lab/ipsec
+docker build -t qa-ipsec-lab .
+docker run --rm --network host qa-ipsec-lab
+```
 
-## Evidence schema (draft)
+Then, from the host (with swanctl available):
+```python
+from quantumagility.ipsec_probe import ipsec_scan
+print(ipsec_scan("127.0.0.1", authorized=True, lab_fixture=True))
+```
+
+## Evidence schema
 ```json
 {
   "schema": "qa-ipsec-probe-0.1",
@@ -22,12 +30,12 @@ Provide a loopback-only strongSwan (or libreswan) fixture that negotiates a hybr
   "classical_ke": "X25519",
   "additional_ke": ["ML-KEM-768"],
   "hybrid_kex": "observed",
-  "fragmentation": "observed",
   "status": "verified"
 }
 ```
 
-## Next implementation
-- Replace the skeleton in `src/quantumagility/ipsec_probe.py` with real negotiation and parsing.
-- Update `protocols.py` coverage status once the fixture passes.
-- Keep the probe bounded (deadline, output limit) and authorized-only.
+## Notes
+- Lab only. Do not expose UDP 500/4500.
+- PSK is a short test secret.
+- Full active negotiation (without swanctl) is still pending.
+- Update `protocols.py` coverage status once the fixture is confirmed working.
