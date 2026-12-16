@@ -1,7 +1,7 @@
-FROM debian:trixie-slim
+FROM debian:forky-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    strongswan strongswan-swanctl openssl \
+    strongswan-charon strongswan-swanctl openssl \
     && rm -rf /var/lib/apt/lists/*
 
 COPY swanctl.conf /etc/swanctl/swanctl.conf
