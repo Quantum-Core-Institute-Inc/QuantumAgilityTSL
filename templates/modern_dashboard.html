@@ -10,7 +10,6 @@
         <div class="card-header">Inventory Coverage</div>
         <div class="card-body">
           <canvas id="inventoryChart" height="120"></canvas>
-          <p class="small">Data prepared by visualizations.inventory_distribution().</p>
         </div>
       </div>
     </div>
@@ -19,7 +18,6 @@
         <div class="card-header">Agility Score Trend</div>
         <div class="card-body">
           <canvas id="agilityChart" height="120"></canvas>
-          <p class="small">Data prepared by visualizations.agility_trend().</p>
         </div>
       </div>
     </div>
@@ -27,7 +25,7 @@
       <div class="card">
         <div class="card-header">Drift Alerts</div>
         <div class="card-body">
-          <ul class="list-group list-group-flush">
+          <ul class="list-group list-group-flush" id="driftList">
             <li class="list-group-item">Observational only — unknown ≠ failed</li>
           </ul>
         </div>
@@ -35,8 +33,25 @@
     </div>
   </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-  // Placeholder: Chart.js would consume the datasets produced by visualizations.py
-  console.log("Visualization scaffolds ready");
+  // Full Chart.js wiring. Data is expected to be injected by the view as JSON.
+  const inventoryData = {{ inventory_chart|default:'{"labels":[],"datasets":[]}'|safe }};
+  const agilityData = {{ agility_chart|default:'{"labels":[],"datasets":[]}'|safe }};
+
+  if (document.getElementById('inventoryChart') && inventoryData.labels) {
+    new Chart(document.getElementById('inventoryChart'), {
+      type: 'doughnut',
+      data: inventoryData,
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }
+  if (document.getElementById('agilityChart') && agilityData.labels) {
+    new Chart(document.getElementById('agilityChart'), {
+      type: 'line',
+      data: agilityData,
+      options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+  }
 </script>
 {% endblock %}
