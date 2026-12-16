@@ -2,4 +2,5 @@
 
 This file will be removed once all callers and Dockerfiles are updated.
 """
+
 from quantumagility.scanner import *  # noqa: F401, F403
