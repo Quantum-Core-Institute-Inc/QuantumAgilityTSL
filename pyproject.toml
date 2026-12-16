@@ -19,6 +19,10 @@ Homepage = "https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL"
 where = ["src"]
 include = ["quantumagility*"]
 
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+
 [tool.ruff]
 line-length = 88
 target-version = "py312"
@@ -33,11 +37,7 @@ select = [
     "B",   # flake8-bugbear
     "SIM", # flake8-simplify
 ]
-ignore = ["E501"]  # line length handled by formatter
-
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
+ignore = ["E501"]  # line length handled by Black
 
 [tool.mypy]
 python_version = "3.12"
