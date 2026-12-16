@@ -12,6 +12,8 @@ class AttestationKeyManager:
 
     def register_key(self, key_id: str, algorithm: str, public_key_pem: Optional[str] = None):
         """Register a key by identifier. Private material is never stored here."""
+        if key_id in self.keys:
+            raise ValueError(f"duplicate key: {key_id!r}")
         self.keys[key_id] = {
             "algorithm": algorithm,
             "public_key_pem": public_key_pem,
