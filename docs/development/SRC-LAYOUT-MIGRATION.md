@@ -58,6 +58,7 @@ Update all internal imports from `import scanner` to `from quantumagility.scanne
 ## Packaging notes
 
 - The empty `py.typed` file (PEP 561) signals that the package ships type information. Modern build backends include it automatically. Prefer inline annotations over separate stub files for this project.
+- Mypy plugin guidance: see [MYPY-PLUGINS.md](MYPY-PLUGINS.md). No plugins are required for the current core modules.
 
 ## Risks & Mitigations
 
