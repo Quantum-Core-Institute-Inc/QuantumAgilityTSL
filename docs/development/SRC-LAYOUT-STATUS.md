@@ -14,8 +14,8 @@
 
 ## Batch plan
 - Batch 1: scanner.py, assessment.py, agility.py, policy.py
-- Batch 2: fleet_store.py, software_cbom.py, protocols.py
-- Batch 3: attestation.py, ai_analysis.py, tenancy.py, monitoring.py
+- Batch 2: fleet_store.py, software_cbom.py, protocols.py, drift.py, concurrency.py
+- Batch 3: attestation.py, remediation.py, ai_analysis.py, full_cbom.py, tenancy.py, monitoring.py
 - Batch 4: Cleanup root copies and update Dockerfiles
 
 This document tracks progress toward a commercial-grade package layout.

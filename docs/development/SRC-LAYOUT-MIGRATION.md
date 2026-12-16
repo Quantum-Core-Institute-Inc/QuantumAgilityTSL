@@ -32,7 +32,28 @@ Concrete plan to move QuantumAgilityTSL to a commercial-grade `src/` layout.
 - [x] Create `src/quantumagility/__init__.py`.
 - [x] Add `src/quantumagility/py.typed` (PEP 561 marker so type checkers use inline annotations).
 
-## Phase 2 — Module move
+## Phase 2 — Module move (in progress)
+
+### Batch 1 (started)
+- scanner.py
+- assessment.py
+- agility.py
+- policy.py
+
+### Batch 2
+- fleet_store.py
+- software_cbom.py
+- protocols.py
+- drift.py
+- concurrency.py
+
+### Batch 3
+- attestation.py
+- remediation.py
+- ai_analysis.py
+- full_cbom.py
+- tenancy.py
+- monitoring.py
 
 Move these core modules into `src/quantumagility/`:
 
@@ -54,6 +75,7 @@ Update all internal imports from `import scanner` to `from quantumagility.scanne
 - Remove root-level copies of moved modules.
 - Update Dockerfile COPY instructions.
 - Update documentation references.
+- Make mypy blocking in CI.
 
 ## Packaging notes
 
@@ -70,4 +92,4 @@ Update all internal imports from `import scanner` to `from quantumagility.scanne
 
 ## Recommendation
 
-Execute Phase 2 in one or more focused PRs. The src layout plus PEP 561 marker is the recommended structure for a distributable, type-aware package.
+Execute Phase 2 in focused batches. This PR starts Batch 1. The src layout plus PEP 561 marker is the recommended structure for a distributable, type-aware package.
