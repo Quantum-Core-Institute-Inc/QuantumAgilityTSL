@@ -44,10 +44,14 @@ Concrete plan to move QuantumAgilityTSL to a commercial-grade `src/` layout.
 - fleet_store.py
 - software_cbom.py
 - protocols.py
+- drift.py
+- concurrency.py
 
 ### Batch 3
 - attestation.py
+- remediation.py
 - ai_analysis.py
+- full_cbom.py
 - tenancy.py
 - monitoring.py
 
