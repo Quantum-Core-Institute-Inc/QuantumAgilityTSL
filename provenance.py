@@ -28,6 +28,12 @@ def merge_with_provenance(endpoint: List[dict], software: List[dict], infra: Lis
     return {
         "schema": "qa-provenance-cbom-0.1",
         "assets": all_assets,
-        "sources": ["endpoint", "software", "infrastructure"],
+        "sources": [
+            source for source, assets in (
+                ("endpoint", endpoint),
+                ("software", software),
+                ("infrastructure", infra),
+            ) if assets
+        ],
         "scope": "Provenance-aware merge; not a complete inventory"
     }
