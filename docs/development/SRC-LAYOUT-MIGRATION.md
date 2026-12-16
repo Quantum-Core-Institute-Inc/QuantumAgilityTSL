@@ -38,6 +38,7 @@ Concrete plan to move QuantumAgilityTSL to a commercial-grade `src/` layout.
 - scanner.py
 - assessment.py
 - agility.py
+- policy.py
 
 ### Batch 2
 - fleet_store.py
