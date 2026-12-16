@@ -7,9 +7,19 @@ Loopback-only strongSwan fixture that negotiates a hybrid key exchange (X25519 +
 - `lab/ipsec/Dockerfile`
 - `lab/ipsec/swanctl.conf` — proposal `x25519-ke1_mlkem768`
 - `lab/ipsec/start.sh`
+- `lab/ipsec/verify.sh` — end-to-end verification script
 - `src/quantumagility/ipsec_probe.py` — `ipsec_scan(..., lab_fixture=True)`
 
-## Usage
+## Quick verification
+From the repository root on a Linux host with Docker, Python, and swanctl:
+```bash
+chmod +x lab/ipsec/verify.sh
+./lab/ipsec/verify.sh
+```
+
+Expected final line: `PASS: hybrid key exchange observed`
+
+## Manual usage
 From the repository root on a Linux host with Docker, Python, and swanctl:
 ```bash
 repo="$PWD"
@@ -54,4 +64,4 @@ interface. The fixture probe accepts only `127.0.0.1:500`.
 - Lab only. Do not expose UDP 500/4500.
 - PSK is a short test secret.
 - Full active negotiation (without swanctl) is still pending.
-- Update `protocols.py` coverage status once the fixture is confirmed working.
+- Run `lab/ipsec/verify.sh` to confirm the fixture end-to-end before updating protocol coverage status.
