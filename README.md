@@ -1,5 +1,7 @@
 # QuantumAgility
 
+[![CI](https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL/actions/workflows/ci.yml/badge.svg)](https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL/actions/workflows/ci.yml)
+
 > **Quantum Core Institute Fork (QuantumAgilityTSL)**  
 > This repository is a fork of [QuantumAgility/QuantumAgility](https://github.com/QuantumAgility/QuantumAgility), maintained by **Quantum Core Institute Inc.** under the Apache License, Version 2.0.  
 > All original copyright, patent, trademark, and attribution notices are preserved. See the [NOTICE](NOTICE) file and [LICENSE](LICENSE).  
