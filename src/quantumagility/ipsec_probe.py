@@ -3,11 +3,15 @@
 Evidence-first. Active probes require explicit authorization.
 RFC 9370 multiple key exchanges; ML-KEM as additional KE.
 """
+
 from typing import Any, Dict, Optional
 
 SCHEMA = "qa-ipsec-probe-0.1"
 
-def ipsec_scan(target: str, port: int = 500, *, authorized: bool = False) -> Dict[str, Any]:
+
+def ipsec_scan(
+    target: str, port: int = 500, *, authorized: bool = False
+) -> Dict[str, Any]:
     """Attempt an authorized IKEv2 negotiation and record hybrid KE evidence.
 
     Currently a skeleton. Full implementation will:
