@@ -174,7 +174,7 @@ def ssh_scan(target,port,known_hosts=None,deadline=None,cancel=None):
     complete="SSH2_MSG_NEWKEYS received" in out and status=="verified"
     authenticated="Authenticated to" in out
     # Deeper host key observations for inventory and rotation tracking
-    host_key_fp = match(r"debug1: Server host key: (\S+) SHA256:(\S+)", out)
+    host_key_fp = match(r"debug1: Server host key: \S+ (SHA256:\S+)", out)
     host_key_type = match(r"debug1: kex: host key algorithm: (\S+)", out)
     return {
         "negotiated_kex":alg,
