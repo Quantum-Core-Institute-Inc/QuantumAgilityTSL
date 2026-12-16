@@ -10,6 +10,7 @@ Concrete plan to move QuantumAgilityTSL to a commercial-grade `src/` layout.
 ├── src/
 │   └── quantumagility/
 │       ├── __init__.py
+│       ├── py.typed          # PEP 561 marker (added)
 │       ├── scanner.py
 │       ├── assessment.py
 │       ├── agility.py
@@ -24,12 +25,12 @@ Concrete plan to move QuantumAgilityTSL to a commercial-grade `src/` layout.
 └── packaging/
 ```
 
-## Phase 1 — Preparation (this PR)
+## Phase 1 — Preparation
 
 - [x] Document the plan.
-- [ ] Update `pyproject.toml` to use setuptools package discovery with `src` layout.
-- [ ] Create `src/quantumagility/__init__.py`.
-- [ ] Add compatibility shims at the root (optional, temporary).
+- [x] Update `pyproject.toml` for src layout.
+- [x] Create `src/quantumagility/__init__.py`.
+- [x] Add `src/quantumagility/py.typed` (PEP 561 marker so type checkers use inline annotations).
 
 ## Phase 2 — Module move
 
@@ -54,6 +55,10 @@ Update all internal imports from `import scanner` to `from quantumagility.scanne
 - Update Dockerfile COPY instructions.
 - Update documentation references.
 
+## Packaging notes
+
+- The empty `py.typed` file (PEP 561) signals that the package ships type information. Modern build backends include it automatically. Prefer inline annotations over separate stub files for this project.
+
 ## Risks & Mitigations
 
 | Risk | Mitigation |
@@ -64,4 +69,4 @@ Update all internal imports from `import scanner` to `from quantumagility.scanne
 
 ## Recommendation
 
-Execute Phase 2 in one or more focused PRs after this plan is reviewed. The src layout is the recommended structure for a distributable package.
+Execute Phase 2 in one or more focused PRs. The src layout plus PEP 561 marker is the recommended structure for a distributable, type-aware package.
