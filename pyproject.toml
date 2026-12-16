@@ -3,16 +3,18 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "quantumagility"
-version = "1.0.0"
-description = "Evidence-based post-quantum readiness analysis"
-requires-python = ">=3.12"
-dependencies = ["cryptography==51.0.1"]
+name = "quantumagilitytsl"
+version = "0.1.0"
+description = "Quantum Core Institute cryptographic agility platform"
+readme = "README.md"
 license = {text = "Apache-2.0"}
+requires-python = ">=3.12"
+authors = [{name = "Quantum Core Institute Inc."}]
+dependencies = ["cryptography==51.0.1"]
 
-[project.scripts]
-quantumagility = "quantumagility.cli:main"
+[project.urls]
+Homepage = "https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL"
 
-[tool.setuptools]
-packages = ["quantumagility"]
-py-modules = ["scanner", "scanner_v01", "assessment", "boundedproc", "sni", "sshkeys", "netpolicy", "strict_json", "evidence_bundle", "evidence_errors", "pq_signing", "wire_verify", "validation_lab", "fire_drill"]
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["quantumagility*"]
