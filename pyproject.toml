@@ -15,6 +15,9 @@ dependencies = ["cryptography==51.0.1"]
 [project.urls]
 Homepage = "https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL"
 
+[project.scripts]
+quantumagility = "quantumagility.__main__:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["quantumagility*"]
