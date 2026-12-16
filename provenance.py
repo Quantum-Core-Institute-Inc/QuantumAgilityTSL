@@ -10,11 +10,11 @@ def add_provenance(assets: List[dict], source: str, method: str) -> List[dict]:
     for a in assets:
         enriched.append({
             **a,
-            "provenance": {
-                "source": source,
+            "provenance": a.get("provenance", {
+                "source": a.get("source", source),
                 "method": method,
-                "confidence": "observed"
-            }
+                "confidence": a.get("observation", "observed")
+            })
         })
     return enriched
 
