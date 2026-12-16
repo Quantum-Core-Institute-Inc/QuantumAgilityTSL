@@ -22,3 +22,31 @@ Use disposable test environments and authorized fixtures only.
 
 Use Issues for sanitized bugs and test reports, Discussions when available
 for questions and proposals, and SECURITY.md for confidential reports.
+
+## Branching convention
+
+This repository follows a short-lived feature-branch model (GitHub Flow / trunk-based).
+
+- `main` is the integration branch.
+- Create a short-lived branch for each change.
+- Open a pull request against `main` in **Quantum-Core-Institute-Inc/QuantumAgilityTSL**.
+- Merge or close the branch within a day or two.
+- Delete the feature branch after merge.
+
+### Branch naming
+
+| Prefix | Use |
+|--------|-----|
+| `feat/` | New functionality |
+| `fix/` | Bug fixes |
+| `docs/` | Documentation only |
+| `chore/` | Maintenance, packaging, CI |
+
+Examples: `feat/ipsec-lab-fixture`, `docs/branching-convention`, `chore/src-layout-batch3`.
+
+### Pull request checklist
+
+- Base repository is **Quantum-Core-Institute-Inc/QuantumAgilityTSL**
+- Base branch is `main`
+- Commits are signed off (`git commit -s`)
+- No secrets or unauthorized scan results
