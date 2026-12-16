@@ -31,7 +31,7 @@ ENV PATH="/opt/qa/bin:$PATH" PYTHONUNBUFFERED=1
 COPY --from=go_build /go-probe /usr/local/bin/go-probe
 COPY --from=go_build /go-version /opt/qa-build/go-version
 
-# Kaynak ayrıştırma: runtime yalnızca açık allowlist'teki dosyaları alır. Build context'in özeti
+# Kaynak ayırıştırma: runtime yalnızca açık allowlist'teki dosyaları alır. Build context'in özeti
 # (source_tree_sha256) manifest'e yazılır; release script'i bunu git archive özeti ile karşılaştırır.
 FROM base AS source
 COPY . /src
@@ -41,8 +41,9 @@ RUN set -eu; mkdir -p /runtime/scans; cd /src; \
           fire_drill.py key_lifecycle.py key_lifecycle_drill.py lab_pipeline.py netpolicy.py pq_signing.py \
           egress_client.py probe_ipc.py scanner.py scanner_v01.py sni.py sshkeys.py strict_json.py validation_lab.py wire_validation.py \
           wire_verify.py LICENSE NOTICE THIRD_PARTY_NOTICES.md quantumweb templates /runtime/; \
-    mkdir -p /runtime/quantumagility; cp quantumagility/__init__.py quantumagility/cbom.py quantumagility/fleet_cbom.py quantumagility/readiness_policy.py quantumagility/monitoring.py /runtime/quantumagility/; \
-    cp src/quantumagility/assessment.py src/quantumagility/agility.py src/quantumagility/strict_json.py /runtime/quantumagility/; \
+    mkdir -p /runtime/quantumagility; \
+    # Prefer the installable package layout
+    cp -a src/quantumagility/. /runtime/quantumagility/; \
     cp -a scans/. /runtime/scans/; \
     rm -f /runtime/scans/test_*.py /runtime/scans/tests.py /runtime/scans/testing.py; \
     find /runtime -name __pycache__ -prune -exec rm -rf {} +
