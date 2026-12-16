@@ -18,3 +18,18 @@ Homepage = "https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL"
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["quantumagility*"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+warn_return_any = true
+check_untyped_defs = true
+ignore_missing_imports = true
+exclude = ["tests/", "build/", ".venv/", "venv/"]
+
+# Stricter checks once modules live under src/quantumagility
+[[tool.mypy.overrides]]
+module = ["quantumagility", "quantumagility.*"]
+disallow_untyped_defs = true
+warn_return_any = true
