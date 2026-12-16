@@ -50,3 +50,14 @@ Examples: `feat/ipsec-lab-fixture`, `docs/branching-convention`, `chore/src-layo
 - Base branch is `main`
 - Commits are signed off (`git commit -s`)
 - No secrets or unauthorized scan results
+
+### Branch protection (recommended)
+
+Protect `main` with:
+
+- Require a pull request before merging
+- Require at least one approving review
+- Require status checks to pass (CI / quality workflow)
+- Do not allow force pushes or deletions
+
+These settings are configured in the repository Settings → Branches, not in this file.
