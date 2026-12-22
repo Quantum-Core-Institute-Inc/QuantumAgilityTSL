@@ -1,5 +1,10 @@
 # QuantumAgility
 
+> **Status: Maintenance-only baseline (frozen for commercial development)**  
+> Commercial enterprise development has moved to a private repository.  
+> This public repository remains available under Apache License 2.0 as of commit `[PASTE SHA HERE]`.  
+> No new enterprise features will be added here.
+
 [![CI](https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL/actions/workflows/ci.yml/badge.svg)](https://github.com/Quantum-Core-Institute-Inc/QuantumAgilityTSL/actions/workflows/ci.yml)
 
 > **Quantum Core Institute Fork (QuantumAgilityTSL)**  
